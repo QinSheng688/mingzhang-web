@@ -194,7 +194,7 @@
 
     <div class="sec"><span>今天 · ${d.getMonth() + 1}月${d.getDate()}日</span><span class="link">${today.length ? '-¥' + money(todaySum) : ''}</span></div>
     <div class="card">
-      ${today.length ? today.map(rowHTML).join('') : '<div class="empty">今天还没记账，截个图试试</div>'}
+      ${today.length ? today.map(rowHTML).join('') : '<div class="empty">今天没有记录</div>'}
     </div>
 
     <div class="sec"><span>最近</span><span class="link" data-act="tab" data-id="bills">全部 ›</span></div>
@@ -243,7 +243,7 @@
     <div class="head" style="display:flex;align-items:flex-start">
       <div style="flex:1">
         <h1>账单</h1>
-        <div class="sub">共 ${state.txns.length} 笔 · 全部存在这台手机</div>
+        <div class="sub">共 ${state.txns.length} 笔</div>
       </div>
     </div>
 
@@ -371,20 +371,19 @@
     const count = state.txns.length;
     const auto = navigator.maxTouchPoints > 0 && /iPhone|iPad/.test(navigator.userAgent);
     return `
-    <div class="head"><h1>设置</h1><div class="sub">v1.0 · 数据只在这台设备上</div></div>
+    <div class="head"><h1>设置</h1></div>
 
     <div class="sec"><span>数据</span></div>
     <div class="card">
-      <div class="srow">${svg('lock', 18)}<div><div class="st">本地数据库</div><div class="ss">${count} 笔 · 浏览器存储 · 无云端</div></div></div>
-      <button class="srow" data-act="export">${svg('share', 18)}<div><div class="st">导出账单</div><div class="ss">CSV · Excel 可直接打开</div></div><span class="chev">${svg('chev', 14)}</span></button>
-      <button class="srow" data-act="import">${svg('down', 18)}<div><div class="st">导入账单</div><div class="ss">支持本 App 导出的 CSV</div></div><span class="chev">${svg('chev', 14)}</span></button>
-      <button class="srow" data-act="clear">${svg('trash', 18)}<div><div class="st">清空所有记录</div><div class="ss">不可恢复，建议先导出</div></div></button>
+      <div class="srow">${svg('lock', 18)}<div><div class="st">本地数据库</div><div class="ss">${count} 笔</div></div></div>
+      <button class="srow" data-act="export">${svg('share', 18)}<div><div class="st">导出账单</div><div class="ss">CSV</div></div><span class="chev">${svg('chev', 14)}</span></button>
+      <button class="srow" data-act="import">${svg('down', 18)}<div><div class="st">导入账单</div></div><span class="chev">${svg('chev', 14)}</span></button>
+      <button class="srow" data-act="clear">${svg('trash', 18)}<div><div class="st">清空所有记录</div></div></button>
     </div>
 
     <div class="sec"><span>屏幕识别</span></div>
     <div class="card">
-      <button class="srow" data-act="paste">${svg('paste', 18)}<div><div class="st">粘贴识别</div><div class="ss">从剪贴板读付款页文本</div></div><span class="chev">${svg('chev', 14)}</span></button>
-      <button class="srow" data-act="howto">${svg('viewfinder', 18)}<div><div class="st">控制中心怎么点</div><div class="ss">用快捷指令，30 秒配好</div></div><span class="chev">${svg('chev', 14)}</span></button>
+      <button class="srow" data-act="paste">${svg('paste', 18)}<div><div class="st">粘贴识别</div></div><span class="chev">${svg('chev', 14)}</span></button>
       <div class="srow" style="align-items:flex-start">${svg('wave', 18)}<div><div class="st">支持 App</div><div class="ss">支付宝 · 微信 · 京东 · 美团 · 云闪付</div></div></div>
     </div>
 
@@ -399,7 +398,6 @@
       </div>
     </div>
 
-    <div class="foot-note">账单、截图文字都只存在这台设备的浏览器里（localStorage），不注册账号、不上传服务器。换手机前记得先「导出账单」。</div>
     <div style="height:8px"></div>
     `;
   }
@@ -564,7 +562,6 @@
     openSheet(`
       <div class="grab"></div>
       <h2>粘贴识别</h2>
-      <div class="hint">把付款成功页截图里的文字粘进来（或从快捷指令自动带进来），我来抓金额和商户。</div>
       <textarea class="paste" id="pasteBox" placeholder="支付成功&#10;¥68.00&#10;收款方&#10;星巴克咖啡（国贸店）"></textarea>
       <div class="warn" id="pasteWarn"></div>
       <button class="primary" data-act="pasteGo">识别</button>
@@ -712,11 +709,10 @@
       case 'export': exportCSV(); break;
       case 'import': document.getElementById('fileInput').click(); break;
       case 'clear':
-        if (confirm('清空所有记账记录？建议先导出备份。')) {
+        if (confirm('清空所有记录？')) {
           state.txns = []; store.save(state.txns); render(); toast('已清空');
         }
         break;
-      case 'howto': openHowTo(); break;
       case 'amt': {
         const inp = document.getElementById('scanAmount');
         if (inp) { inp.value = el.dataset.amt; inp.dispatchEvent(new Event('input')); }
@@ -725,23 +721,6 @@
     }
   });
 
-  function openHowTo() {
-    openSheet(`
-      <div class="grab"></div>
-      <h2>控制中心怎么点</h2>
-      <div class="hint">iOS 不允许网页读别的 App 屏幕，所以取屏交给系统的快捷指令，识别仍然在明账里做。</div>
-      <div style="font-size:14px;line-height:1.75;color:var(--ink)">
-        1. 打开「快捷指令」→ 右上 + 新建<br>
-        2. 加动作：<b>截取屏幕</b><br>
-        3. 加动作：<b>从图像中提取文本</b><br>
-        4. 加动作：<b>拷贝到剪贴板</b><br>
-        5. 加动作：<b>打开 App</b> → 选 Safiri 打开本页面<br>
-        6. 命名「记账识别」→ 详情 → <b>添加到控制中心</b>
-      </div>
-      <div class="foot-note" style="padding:10px 0 0">之后在付款成功页下拉控制中心，点一下就回来了，点「粘贴识别」即可。</div>
-      <button class="primary" data-act="closeSheet">知道了</button>
-    `);
-  }
 
   function toast(text) {
     const t = document.getElementById('toast');
